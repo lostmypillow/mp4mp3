@@ -4,6 +4,7 @@ import UploadRouter from './routes/upload.js'
 import DownloadRouter from './routes/download.js'
 import cors from 'cors'
 import path from 'node:path'
+import ConvertRouterV2 from './routes/v2/convert.js'
 
 const app: Express = express()
 const staticPath = path.join(import.meta.dirname, 'public')
@@ -27,6 +28,7 @@ app.use(express.json())
 app.use('/upload', UploadRouter)
 app.use('/download', DownloadRouter)
 app.use('/convert', ConvertRouter)
+app.use('/api/v2/convert', ConvertRouterV2)
 app.use(express.static(staticPath))
 app.get('{*splat}', (res: Response) => {
     res.sendFile(path.join(staticPath, 'index.html'))

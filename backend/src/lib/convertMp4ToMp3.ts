@@ -10,8 +10,16 @@ const execFileAsync = promisify(execFile)
 export async function convertMp4ToMp3(
     inputPath: string,
     outputPath: string,
-    uuid: string
+    uuid: string,
+    onProgress?: (progress: number) => void
 ): Promise<void> {
+    const emitProgress = (progress: number) => {
+        if (onProgress) {
+            onProgress(progress)
+        } else {
+            sseEmitter.emit(`progress:${uuid}`, { progress })
+        }
+    }
     const { stdout: probedDuration }: { stdout: string } = await execFileAsync(
         ffprobePath,
         [
@@ -66,7 +74,7 @@ export async function convertMp4ToMp3(
 
             if (key === 'progress') {
                 if (progressData.progress === 'end') {
-                    sseEmitter.emit(`progress:${uuid}`, { progress: 0.9 })
+                    emitProgress(0.9)
                 }
 
                 const currentTimeUs: number = parseInt(
@@ -81,9 +89,7 @@ export async function convertMp4ToMp3(
                             1.0,
                             Math.max(0.0, currentTimeSec / duration)
                         ) * 0.9
-                    sseEmitter.emit(`progress:${uuid}`, {
-                        progress: parseFloat(ratio.toFixed(2)),
-                    })
+                    emitProgress(parseFloat(ratio.toFixed(2)))
                 }
             }
         }
