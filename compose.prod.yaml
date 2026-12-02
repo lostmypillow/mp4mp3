@@ -35,10 +35,27 @@ services:
             memory: 512M
       networks:
         - cf-mp4prod-net
+  valkey:
+    image: valkey/valkey:latest
+    container_name: valkey-prod
+    command: ["valkey-server", "--appendonly", "yes"]
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    networks:
+        - cf-mp4prod-net
+
+volumes:
+  valkey_data:
 
 networks:
   cf-mp4prod-net:
     name: cf-mp4prod-net
     driver: bridge
     driver_opts:
-      com.docker.network.bridge.name: br-mp4prod
+      com.docker.network.bridge.name: br-mp4prd
