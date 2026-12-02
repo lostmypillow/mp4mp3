@@ -18,7 +18,7 @@ RUN --mount=type=cache,id=corepack,target=/root/.cache/corepack \
     pnpm -F frontend build && pnpm -F backend build
 
 
-FROM node:24-slim AS runner
+FROM node:24.23.0-slim AS runner
 WORKDIR /app
 
 RUN apt-get update && \
