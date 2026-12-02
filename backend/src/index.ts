@@ -1,10 +1,12 @@
-import express, { type Express } from 'express'
+import express, { type Express, Response } from 'express'
 import ConvertRouter from './routes/convert.js'
 import UploadRouter from './routes/upload.js'
 import DownloadRouter from './routes/download.js'
 import cors from 'cors'
+import path from 'node:path'
 
 const app: Express = express()
+const staticPath = path.join(import.meta.dirname, 'public')
 
 app.use(
     cors({
@@ -25,5 +27,8 @@ app.use(express.json())
 app.use('/upload', UploadRouter)
 app.use('/download', DownloadRouter)
 app.use('/convert', ConvertRouter)
-
+app.use(express.static(staticPath))
+app.get('{*splat}', (res: Response) => {
+    res.sendFile(path.join(staticPath, 'index.html'))
+})
 export default app

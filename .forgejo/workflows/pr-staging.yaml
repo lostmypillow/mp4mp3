@@ -9,14 +9,6 @@ jobs:
     name: Run tests and deploy frontend
     runs-on: ubuntu-latest
     steps:
-      - name: Verify WARP Outbound Routing
-        run: |
-          echo "=== Proxy Environment Variables ==="
-          env | grep -iE 'proxy' || echo "No proxy env set"
-          
-          echo "=== Cloudflare Trace ==="
-          curl -fsSL https://cloudflare.com/cdn-cgi/trace | grep -E 'ip|colo|warp'
-
       - name: Checkout Code
         uses: actions/checkout@v4
 
@@ -28,7 +20,7 @@ jobs:
       - name: Install pnpm
         uses: pnpm/action-setup@v3
         with:
-          version: 11
+          version: 12
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -42,11 +34,8 @@ jobs:
       - name: Run CI Checks (Typecheck, Lint & Vitest)
         run: pnpm run ci
 
-      - name: Deploy website
-        run: pnpm -F frontend run deploy:dev
-
   deploy-api:
-    name: Deploy dev API to Docker
+    name: Deploy dev to Docker
     needs: [test]
     runs-on: host
     steps:
@@ -61,6 +50,16 @@ jobs:
           echo "Deploying updated Docker containers to dev environment..."
           docker compose -f compose.dev.yaml down
           docker compose -f compose.dev.yaml up -d --build
+      
+      - name: Deploy Nginx config and reload Nginx
+        run: |
+          rm -f /etc/nginx/conf.d/mp4mp3-dev.conf
+          rm -f /etc/nginx/conf.d/s3-dev.conf
+          install -m 0644 -o root -g root conf/mp4mp3-dev.conf /etc/nginx/conf.d/mp4mp3-dev.conf
+          install -m 0644 -o root -g root conf/s3-dev.conf /etc/nginx/conf.d/s3-dev.conf
+          nginx -t
+          systemctl reload nginx
+
 
   e2e:
     name: E2E test

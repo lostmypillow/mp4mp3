@@ -1,0 +1,68 @@
+name: Auto Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Generate changelog from commits
+        run: |
+          CURRENT_TAG="${GITHUB_REF_NAME}"
+          PREV_TAG=$(git describe --tags --abbrev=0 "${CURRENT_TAG}^" 2>/dev/null || true)
+          
+          if [ -n "$PREV_TAG" ]; then
+            echo "## Changes since ${PREV_TAG}" > release_notes.md
+            git log "${PREV_TAG}..${CURRENT_TAG}" --no-merges --pretty=format:"- %s (%h)" >> release_notes.md
+          else
+            echo "## Initial Release" > release_notes.md
+            git log "${CURRENT_TAG}" --no-merges --pretty=format:"- %s (%h)" >> release_notes.md
+          fi
+
+      - name: Create Forgejo Release
+        run: |
+          PAYLOAD=$(jq -n \
+            --arg tag "${GITHUB_REF_NAME}" \
+            --arg name "Release ${GITHUB_REF_NAME}" \
+            --rawfile body release_notes.md \
+            '{tag_name: $tag, name: $name, body: $body, draft: false, prerelease: false}')
+          
+          curl -f -sS -X POST \
+            -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD" \
+            "${GITHUB_SERVER_URL}/api/v1/repos/${GITHUB_REPOSITORY}/releases"
+
+  deploy-api:
+    name: Deploy production
+    runs-on: host
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Build & Deploy Self-Hosted prod Containers
+        env:
+          DOCKER_BUILDKIT: 1
+          COMPOSE_DOCKER_CLI_BUILD: 1
+        run: |
+          echo "Deploying updated Docker containers to prod environment..."
+          docker compose -f compose.prod.yaml down
+          docker compose -f compose.prod.yaml up -d --build
+      
+            
+      - name: Deploy Nginx config and reload Nginx
+        run: |
+          rm -f /etc/nginx/conf.d/mp4mp3.conf
+          rm -f /etc/nginx/conf.d/s3.conf
+          install -m 0644 -o root -g root conf/mp4mp3.conf /etc/nginx/conf.d/mp4mp3.conf
+          install -m 0644 -o root -g root conf/s3.conf /etc/nginx/conf.d/s3.conf
+          nginx -t
+          systemctl reload nginx

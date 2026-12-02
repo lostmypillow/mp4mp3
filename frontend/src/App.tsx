@@ -1,20 +1,10 @@
 import { type ChangeEvent, useCallback, useEffect, useState } from 'react'
-import Button from '@mui/material/Button'
-import CloudUploadIcon from '@mui/icons-material/CloudUpload'
-import LinearProgress from '@mui/material/LinearProgress'
 import FooterCredits from './FooterCredits.tsx'
 import HeaderBar from './HeaderBar.tsx'
-import {
-    CircularProgress,
-    Divider,
-    List,
-    ListItem,
-    ListItemIcon,
-    ListItemText,
-} from '@mui/material'
-import VideoFileIcon from '@mui/icons-material/VideoFile'
-import FileDownloadIcon from '@mui/icons-material/FileDownload'
-import { VisuallyHiddenInput } from './VisuallyHiddenInput.tsx'
+import UploadButton from './components/UploadButton.tsx'
+import MainLayout from './layouts/MainLayout.tsx'
+import UploadLayout from './layouts/UploadLayout.tsx'
+import { DownloadList } from './components/DownloadList.tsx'
 
 function App() {
     const [uploading, setUploading] = useState<boolean>(false)
@@ -293,111 +283,29 @@ function App() {
 
     return (
         <>
-            <div className="flex flex-col items-start w-screen h-screen">
+            <MainLayout>
                 <HeaderBar />
 
-                <div className="p-4 w-full h-full flex flex-col items-center justify-between">
-                    <div className="flex flex-col md:flex-row gap-2 items-center justify-center w-full">
-                        <Button
-                            component="label"
-                            role={undefined}
-                            variant="contained"
-                            tabIndex={-1}
-                            startIcon={<CloudUploadIcon />}
-                            className="shrink-0"
-                        >
-                            上傳 MP4
-                            <VisuallyHiddenInput
-                                type="file"
-                                onChange={handleFileSelect}
-                                disabled={uploading}
-                                accept="video/mp4"
-                            />
-                        </Button>
-                    </div>
+                <UploadLayout>
+                    <UploadButton
+                        handleFileSelect={handleFileSelect}
+                        uploading={uploading}
+                    />
 
-                    <List className="w-full">
-                        {downloadList.map((file: File) => (
-                            <>
-                                <ListItem
-                                    secondaryAction={
-                                        progress === 100 ? (
-                                            <Button
-                                                startIcon={<FileDownloadIcon />}
-                                                onClick={handleDownload}
-                                                disabled={
-                                                    uploading ||
-                                                    isProcessing ||
-                                                    !downloadUrl
-                                                }
-                                            >
-                                                <span className="hidden md:block">
-                                                    下載 MP3 檔
-                                                </span>
-                                            </Button>
-                                        ) : (
-                                            <div className="block md:hidden">
-                                                <CircularProgress
-                                                    variant={progressType}
-                                                    value={progress}
-                                                    aria-label="Upload video"
-                                                />
-                                            </div>
-                                        )
-                                    }
-                                >
-                                    <ListItemIcon>
-                                        <VideoFileIcon />
-                                    </ListItemIcon>
-                                    <ListItemText
-                                        className="flex-1"
-                                        primary={
-                                            <>
-                                                <span
-                                                    className="inline-block truncate max-w-[140px] sm:max-w-xs md:max-w-none md:whitespace-normal align-bottom"
-                                                    title={file.name}
-                                                >
-                                                    {file.name}
-                                                </span>
-                                            </>
-                                        }
-                                        secondary={
-                                            <>
-                                                <span className="font-bold">
-                                                    <span className="font-bold">
-                                                        處理狀態:{' '}
-                                                        {uploading
-                                                            ? '上傳中...'
-                                                            : isProcessing
-                                                              ? '轉檔中...'
-                                                              : downloadUrl !==
-                                                                  ''
-                                                                ? '轉檔完成!'
-                                                                : error
-                                                                  ? error
-                                                                  : '待命'}{' '}
-                                                    </span>
-                                                </span>{' '}
-                                            </>
-                                        }
-                                    />
-                                </ListItem>{' '}
-                                <div className="hidden md:block w-full flex-1">
-                                    <LinearProgress
-                                        className="w-full"
-                                        variant={progressType}
-                                        value={progress}
-                                        aria-label="Upload video"
-                                    />
-                                </div>
-                                <Divider />
-                            </>
-                        ))}
-                    </List>
+                    <DownloadList
+                        downloadList={downloadList}
+                        progress={progress}
+                        handleDownload={handleDownload}
+                        uploading={uploading}
+                        isProcessing={isProcessing}
+                        downloadUrl={downloadUrl}
+                        progressType={progressType}
+                        error={error}
+                    />
 
                     <FooterCredits />
-                </div>
-            </div>
+                </UploadLayout>
+            </MainLayout>
         </>
     )
 }
