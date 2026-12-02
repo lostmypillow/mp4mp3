@@ -64,5 +64,7 @@ jobs:
           rm -f /etc/nginx/conf.d/s3.conf
           install -m 0644 -o root -g root conf/mp4mp3.conf /etc/nginx/conf.d/mp4mp3.conf
           install -m 0644 -o root -g root conf/s3.conf /etc/nginx/conf.d/s3.conf
+          install -m 0644 -o root -g root conf/mp4mp3-redirect-1.conf /etc/nginx/conf.d/mp4mp3-redirect-1.conf
+          install -m 0644 -o root -g root conf/mp4mp3-redirect-2.conf /etc/nginx/conf.d/mp4mp3-redirect-2.conf
           nginx -t
           systemctl reload nginx
