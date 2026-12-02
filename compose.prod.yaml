@@ -20,7 +20,7 @@ services:
       ports:
         - "127.0.0.1:8004:9000"
       env_file:
-        - .env.dev
+        - .env.prod
       command: server /data --console-address ":9001"
       healthcheck:
         test: [ "CMD", "mc", "ready", "local" ]
