@@ -7,22 +7,42 @@ services:
       network: host
     env_file:
       - .env.dev
-    expose:
-      - "3000"
+    ports:
+      - "127.0.0.1:8001:3000"
     deploy:
       resources:
         limits:
           cpus: '1.0'
           memory: 256M
-    dns:
-      - 192.168.50.2
-      - 1.1.1.1
     networks:
-      proxy-net:
+      - cf-mp4dev-net
 
+    minio:
+      image: pgsty/silo:latest
+      container_name: minio-dev
+      ports:
+        - "127.0.0.1:8002:9000"
+      env_file:
+        - .env.dev
+      command: server /data --console-address ":9001"
+      healthcheck:
+        test: [ "CMD", "mc", "ready", "local" ]
+        interval: 3s
+        timeout: 5s
+        retries: 5
+        start_period: 5s
+      deploy:
+        resources:
+          limits:
+            cpus: '1.0'
+            memory: 512M
+      networks:
+        - cf-mp4dev-net
 
 networks:
-  proxy-net:
-    external: true
-
+  cf-ddns-net:
+    name: cf-mp4dev-net
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-mp4dev
 

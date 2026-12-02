@@ -15,7 +15,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --frozen-lockfile
 COPY . .
 RUN --mount=type=cache,id=corepack,target=/root/.cache/corepack \
-    pnpm -F backend build
+    pnpm -F frontend build && pnpm -F backend build
 
 
 FROM node:24-slim AS runner
@@ -30,6 +30,7 @@ ENV NODE_ENV=production
 USER node
 
 COPY --from=builder /app/backend/dist ./dist
+COPY --from=builder --chown=node:node /app/frontend/dist ./dist/public
 COPY --from=builder /app/backend/package.json ./package.json
 
 EXPOSE 3000

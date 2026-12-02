@@ -10,7 +10,7 @@ export default defineConfig({
         ? [['github'], ['html', { open: 'never' }]]
         : 'html',
     use: {
-        baseURL: process.env.E2E_URL || 'http://localhost:5173',
+        baseURL: process.env.E2E_URL || 'http://localhost:3000',
         trace: 'on-first-retry',
         launchOptions: process.env.CI
             ? {
