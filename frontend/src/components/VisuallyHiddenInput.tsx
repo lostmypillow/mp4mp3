@@ -1,6 +1,7 @@
 import { styled } from '@mui/material/styles'
+import type { ComponentPropsWithoutRef, ElementType } from 'react'
 
-export const VisuallyHiddenInput = styled('input')({
+export const VisuallyHiddenInput: ElementType<ComponentPropsWithoutRef<'input'>> = styled('input')({
     clipPath: 'inset(50%)',
     height: 1,
     overflow: 'hidden',
