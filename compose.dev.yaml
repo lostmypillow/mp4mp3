@@ -14,33 +14,36 @@ services:
         limits:
           cpus: '1.0'
           memory: 256M
+    depends_on:
+      minio:
+        condition: service_healthy
     networks:
       - cf-mp4dev-net
 
-    minio:
-      image: pgsty/silo:latest
-      container_name: minio-dev
-      ports:
-        - "127.0.0.1:8002:9000"
-      env_file:
-        - .env.dev
-      command: server /data --console-address ":9001"
-      healthcheck:
-        test: [ "CMD", "mc", "ready", "local" ]
-        interval: 3s
-        timeout: 5s
-        retries: 5
-        start_period: 5s
-      deploy:
-        resources:
-          limits:
-            cpus: '1.0'
-            memory: 512M
-      networks:
-        - cf-mp4dev-net
+  minio:
+    image: pgsty/silo:latest
+    container_name: minio-dev
+    ports:
+      - "127.0.0.1:8002:9000"
+    env_file:
+      - .env.dev
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: [ "CMD", "mc", "ready", "local" ]
+      interval: 3s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+    networks:
+      - cf-mp4dev-net
 
 networks:
-  cf-ddns-net:
+  cf-mp4dev-net:
     name: cf-mp4dev-net
     driver: bridge
     driver_opts:

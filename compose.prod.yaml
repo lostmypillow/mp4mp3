@@ -8,6 +8,9 @@ services:
       - .env.prod
     ports:
       - "127.0.0.1:8003:3000"
+    depends_on:
+      minio:
+        condition: service_healthy
     networks:
       - cf-mp4prod-net
 
@@ -34,7 +37,7 @@ services:
         - cf-mp4prod-net
 
 networks:
-  cf-ddns-net:
+  cf-mp4prod-net:
     name: cf-mp4prod-net
     driver: bridge
     driver_opts:
