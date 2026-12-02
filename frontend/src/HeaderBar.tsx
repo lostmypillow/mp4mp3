@@ -1,12 +1,12 @@
-import { Component } from 'react'
+import { Component, type ReactNode } from 'react'
 import AppBar from '@mui/material/AppBar'
 import Toolbar from '@mui/material/Toolbar'
 import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
 import GitHubIcon from '@mui/icons-material/GitHub'
 
-export default class HeaderBar extends Component {
-    render() {
+export default function HeaderBar({children}: {children: ReactNode}) {
+
         return (
             <AppBar position="static">
                 <Toolbar variant="dense">
@@ -22,7 +22,7 @@ export default class HeaderBar extends Component {
 
                     </Typography>
 
-                    <IconButton
+                    {/* <IconButton
                         href="https://github.com/lostmypillow/mp4mp3"
                         target="_blank"
                         rel="noopener noreferrer"
@@ -30,9 +30,10 @@ export default class HeaderBar extends Component {
                         color="inherit"
                     >
                         <GitHubIcon />
-                    </IconButton>
+                    </IconButton> */}
+                    {children}
                 </Toolbar>
             </AppBar>
         )
     }
-}
+
