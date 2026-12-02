@@ -1,22 +1,12 @@
 import { test, expect } from '@playwright/test'
 
 test.describe('Navigation, UI and Accessibility E2E tests', () => {
-    test('should render header bar with correct title and github repository link', async ({ page }) => {
+    test('should render header bar with correct title', async ({ page }) => {
         await page.goto('/')
 
         // Header title
         const headerTitle = page.getByText('MP4 to MP3 轉檔')
         await expect(headerTitle).toBeVisible()
-
-        // GitHub repository button
-        const githubLink = page.getByRole('link', { name: 'GitHub Repository' })
-        await expect(githubLink).toBeVisible()
-        await expect(githubLink).toHaveAttribute(
-            'href',
-            'https://github.com/lostmypillow/mp4mp3'
-        )
-        await expect(githubLink).toHaveAttribute('target', '_blank')
-        await expect(githubLink).toHaveAttribute('rel', 'noopener noreferrer')
     })
 
     test('should render upload button and footer credits in initial state', async ({ page }) => {
@@ -34,6 +24,15 @@ test.describe('Navigation, UI and Accessibility E2E tests', () => {
         await expect(footer).toBeVisible()
         await expect(footer).toContainText('Made by LostMyPillow (Johnny)')
         await expect(footer).toContainText('MP4MP3 v')
+
+        const githubLink = footer.getByRole('link', { name: 'GitHub Repository' })
+        await expect(githubLink).toBeVisible()
+        await expect(githubLink).toHaveAttribute(
+            'href',
+            'https://github.com/lostmypillow/mp4mp3'
+        )
+        await expect(githubLink).toHaveAttribute('target', '_blank')
+        await expect(githubLink).toHaveAttribute('rel', 'noopener noreferrer')
     })
 
     test('should be responsive on mobile viewport', async ({ page }) => {

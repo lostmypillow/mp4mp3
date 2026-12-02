@@ -1,20 +1,14 @@
-import List from '@mui/material/List'
-
 interface DownloadListProps {
     downloadList: File[]
-
 }
 
 import DownloadItem from './DownloadItem'
-export function DownloadList({
-    downloadList,
-
-}: DownloadListProps) {
+export function DownloadList({ downloadList }: DownloadListProps) {
     return (
-        <List className="w-full">
-            {downloadList.map((file: File) => (
-                <DownloadItem file={file} />
+        <ul className="list w-full" style={{ flex: 'none' }}>
+            {downloadList.map((file: File, index: number) => (
+                <DownloadItem key={`${file.name}-${index}`} file={file} />
             ))}
-        </List>
+        </ul>
     )
 }

@@ -1,12 +1,3 @@
-import { CircularProgress } from '@mui/material'
-import Button from '@mui/material/Button'
-import Divider from '@mui/material/Divider'
-import LinearProgress from '@mui/material/LinearProgress'
-import ListItem from '@mui/material/ListItem'
-import ListItemIcon from '@mui/material/ListItemIcon'
-import ListItemText from '@mui/material/ListItemText'
-import VideoFileIcon from '@mui/icons-material/VideoFile'
-import FileDownloadIcon from '@mui/icons-material/FileDownload'
 import { useState, useCallback, useEffect, useRef } from 'react'
 export default function DownloadItem({ file }: { file: File }) {
     const uploadedFileRef = useRef<File | null>(null)
@@ -268,71 +259,67 @@ export default function DownloadItem({ file }: { file: File }) {
 
     return (
         <>
-            <ListItem
-                secondaryAction={
-                    progress === 100 ? (
-                        <Button
-                            startIcon={<FileDownloadIcon />}
-                            onClick={handleDownload}
-                            disabled={isUploading || isProcessing || !downloadUrl}
+            <li className="row" style={{ flex: 'none' }}>
+                <i>video_file</i>
+                <div className="max">
+                    <div>
+                        <span
+                            className="inline-block truncate max-w-[140px] sm:max-w-xs md:max-w-none md:whitespace-normal align-bottom"
+                            title={file.name}
                         >
-                            <span className="hidden md:block">下載 MP3 檔</span>
-                        </Button>
-                    ) : (
-                        <div className="block md:hidden">
-                            <CircularProgress
-                                variant={progressType}
-                                value={progress}
-                                aria-label="Upload video"
-                            />
-                        </div>
-                    )
-                }
-            >
-                <ListItemIcon>
-                    <VideoFileIcon />
-                </ListItemIcon>
-                <ListItemText
-                    className="flex-1"
-                    primary={
-                        <>
-                            <span
-                                className="inline-block truncate max-w-[140px] sm:max-w-xs md:max-w-none md:whitespace-normal align-bottom"
-                                title={file.name}
-                            >
-                                {file.name}
-                            </span>
-                        </>
+                            {file.name}
+                        </span>
+                    </div>
+                    <div>
+                        <span className="font-bold">
+                            處理狀態:{' '}
+                            {isUploading
+                                ? '上傳中...'
+                                : isProcessing
+                                  ? '轉檔中...'
+                                  : downloadUrl !== ''
+                                    ? '轉檔完成!'
+                                    : error
+                                      ? error
+                                      : '待命'}{' '}
+                        </span>
+                    </div>
+                </div>
+                {progress === 100 ? (
+                    <button
+                        type="button"
+                        className="transparent border"
+                        onClick={handleDownload}
+                        disabled={isUploading || isProcessing || !downloadUrl}
+                    >
+                        <i>download</i>
+                        <span className="hidden md:block">下載 MP3 檔</span>
+                    </button>
+                ) : (
+                    <div className="block md:hidden">
+                        <progress
+                            className="circle"
+                            value={
+                                progressType === 'indeterminate'
+                                    ? undefined
+                                    : progress
+                            }
+                            max={100}
+                            aria-label="Upload video"
+                        />
+                    </div>
+                )}
+            </li>
+                <progress
+                    className="small hidden md:block w-full"
+                    value={
+                        progressType === 'indeterminate' ? undefined : progress
                     }
-                    secondary={
-                        <>
-                            <span className="font-bold">
-                                <span className="font-bold">
-                                    處理狀態:{' '}
-                                    {isUploading
-                                        ? '上傳中...'
-                                        : isProcessing
-                                          ? '轉檔中...'
-                                          : downloadUrl !== ''
-                                            ? '轉檔完成!'
-                                            : error
-                                              ? error
-                                              : '待命'}{' '}
-                                </span>
-                            </span>{' '}
-                        </>
-                    }
-                />
-            </ListItem>{' '}
-            <div className="hidden md:block w-full flex-1">
-                <LinearProgress
-                    className="w-full"
-                    variant={progressType}
-                    value={progress}
+                    max={100}
                     aria-label="Upload video"
                 />
-            </div>
-            <Divider />
+
+            <hr />
         </>
     )
 }

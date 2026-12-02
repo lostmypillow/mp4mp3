@@ -36,9 +36,9 @@ function App() {
             <MainLayout>
                 <HeaderBar>
                     {' '}
-                    
+                    <UploadButton handleFileSelect={handleFileSelect} />
                 </HeaderBar>
-<UploadButton handleFileSelect={handleFileSelect} />
+
                 <UploadLayout>
                     <DownloadList downloadList={downloadList} />
 
