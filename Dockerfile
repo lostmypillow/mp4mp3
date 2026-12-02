@@ -1,4 +1,4 @@
-FROM node:24-slim AS base
+FROM node:24.23.0-slim AS base
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
@@ -15,7 +15,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --frozen-lockfile
 COPY . .
 RUN --mount=type=cache,id=corepack,target=/root/.cache/corepack \
-    pnpm -F frontend build && pnpm -F backend build
+    pnpm -F frontend build && pnpm -F backend build && pnpm -F backend build:worker
 
 
 FROM node:24.23.0-slim AS runner
@@ -35,4 +35,3 @@ COPY --from=builder /app/backend/package.json ./package.json
 
 EXPOSE 3000
 
-CMD ["node", "dist/index.js"]

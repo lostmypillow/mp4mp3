@@ -5,6 +5,7 @@ services:
       context: .
       dockerfile: ./Dockerfile
       network: host
+    command: [ "node", "dist/index.js" ]
     env_file:
       - .env.dev
     ports:
@@ -21,26 +22,61 @@ services:
       - cf-mp4dev-net
 
   minio:
-    image: pgsty/silo:latest
-    container_name: minio-dev
-    ports:
-      - "127.0.0.1:8002:9000"
-    env_file:
-      - .env.dev
-    command: server /data --console-address ":9001"
+      image: pgsty/silo:latest
+      container_name: minio-dev
+      ports:
+        - "127.0.0.1:8002:9000"
+      env_file:
+        - .env.dev
+      command: server /data --console-address ":9001"
+      healthcheck:
+        test: [ "CMD", "mc", "ready", "local" ]
+        interval: 3s
+        timeout: 5s
+        retries: 5
+        start_period: 5s
+      volumes:
+        - minio-dev-data:/data
+      deploy:
+        resources:
+          limits:
+            cpus: '1.0'
+            memory: 512M
+      networks:
+        - cf-mp4dev-net
+  valkey:
+    image: valkey/valkey:latest
+    container_name: mp4mp3-valkey-dev
+    command: ["valkey-server", "--appendonly", "yes"]
+    volumes:
+      - valkey_data:/data
     healthcheck:
-      test: [ "CMD", "mc", "ready", "local" ]
-      interval: 3s
-      timeout: 5s
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
       retries: 5
-      start_period: 5s
-    deploy:
-      resources:
-        limits:
-          cpus: '1.0'
-          memory: 512M
+    restart: unless-stopped
+    networks:
+        - cf-mp4dev-net
+  mp4mp3-worker:
+    container_name: mp4mp3-worker-dev
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    command: [ "node", "dist/worker.js" ]
+    env_file:
+      - .env
+    depends_on:
+      minio:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
     networks:
       - cf-mp4dev-net
+
+volumes:
+  valkey_data:
+  minio-dev-data:
 
 networks:
   cf-mp4dev-net:

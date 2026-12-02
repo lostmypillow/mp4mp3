@@ -4,6 +4,7 @@ services:
     build:
       context: .
       dockerfile: ./Dockerfile
+    command: [ "node", "dist/index.js" ]
     env_file:
       - .env.prod
     ports:
@@ -28,6 +29,8 @@ services:
         timeout: 5s
         retries: 5
         start_period: 5s
+      volumes:
+        - minio-prod-data:/data
       deploy:
         resources:
           limits:
@@ -35,10 +38,43 @@ services:
             memory: 512M
       networks:
         - cf-mp4prod-net
+  valkey:
+    image: valkey/valkey:latest
+    container_name: mp4mp3-valkey-prod
+    command: ["valkey-server", "--appendonly", "yes"]
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    networks:
+        - cf-mp4prod-net
+  mp4mp3-worker:
+    container_name: mp4mp3-worker-prod
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    command: [ "node", "dist/worker.js" ]
+    env_file:
+      - .env
+    depends_on:
+      minio:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    networks:
+      - cf-mp4prod-net
+
+volumes:
+  valkey_data:
+  minio-prod-data:
 
 networks:
   cf-mp4prod-net:
     name: cf-mp4prod-net
     driver: bridge
     driver_opts:
-      com.docker.network.bridge.name: br-mp4prod
+      com.docker.network.bridge.name: br-mp4prd

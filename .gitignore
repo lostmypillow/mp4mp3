@@ -7,3 +7,4 @@ cdk.out
 *.tsbuildinfo
 eslint.config.js
 dist
+.DS_Store

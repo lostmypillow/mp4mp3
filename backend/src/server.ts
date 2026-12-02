@@ -4,6 +4,8 @@ console.log(process.env)
 import app from './index.js'
 import createDebug from 'debug'
 import { internalS3Client } from './lib/s3Client.js'
+import { client, SSE_CHANNEL } from './queue.js'
+import { sseEmitter } from './lib/sse.js'
 const debug = createDebug('test:server')
 import * as http from 'http'
 import {
@@ -31,6 +33,23 @@ const server = http.createServer(app)
 server.listen(port)
 server.on('error', onError)
 server.on('listening', onListening)
+
+const sseSubscriber = client.duplicate()
+sseSubscriber.on('error', (err) => {
+    console.error('SSE Redis subscriber error:', err)
+})
+sseSubscriber.on('message', (channel, message) => {
+    if (channel !== SSE_CHANNEL) return
+    try {
+        const { uuid, event, data } = JSON.parse(message)
+        if (uuid && (event === 'progress' || event === 'complete')) {
+            sseEmitter.emit(`${event}:${uuid}`, data)
+        }
+    } catch (err) {
+        console.error('Failed to parse SSE pub/sub message:', err)
+    }
+})
+await sseSubscriber.subscribe(SSE_CHANNEL)
 const bucket = process.env.UPLOAD_BUCKET_NAME
 console.time('Create bucket (if it does not exist)')
 try {

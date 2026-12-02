@@ -1,4 +1,24 @@
 @import "tailwindcss";
-:root {
+:root,
+body.light {
     font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif, Apple Color Emoji, Segoe UI Emoji, sans-serif !important;
+    --primary: #e91e63;
+    --on-primary: #ffffff;
+    --primary-container: #ffd8e4;
+    --on-primary-container: #3e001d;
+    --secondary: #ff5722;
+    --on-secondary: #ffffff;
+    --secondary-container: #ffdbcf;
+    --on-secondary-container: #380d00;
+}
+
+body.dark {
+    --primary: #ffb1c8;
+    --on-primary: #650033;
+    --primary-container: #8e004a;
+    --on-primary-container: #ffd8e4;
+    --secondary: #ffb59d;
+    --on-secondary: #5c1900;
+    --secondary-container: #832700;
+    --on-secondary-container: #ffdbcf;
 }

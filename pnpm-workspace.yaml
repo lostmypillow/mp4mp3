@@ -3,6 +3,7 @@ allowBuilds:
   esbuild: true
   ffmpeg-static: true
   fsevents: false
+  msgpackr-extract: false
   node-sass: false
 minimumReleaseAgeExclude:
   - '@types/node@24.19.1'
